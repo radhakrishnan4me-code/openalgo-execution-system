@@ -20,7 +20,7 @@ services:
     build: ./backend
     container_name: trade_manager_backend
     environment:
-      - DATABASE_URL=postgresql://user:password@postgres:5432/openalgo
+      - DATABASE_URL=postgresql+asyncpg://user:password@postgres:5432/openalgo
       - OPENALGO_API_URL=http://openalgo:8080 # Replace with openalgo container/host
       - OPENALGO_WS_URL=ws://openalgo:8080/ws
       - OPENALGO_API_KEY=your_api_key
