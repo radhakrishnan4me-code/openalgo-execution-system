@@ -19,11 +19,18 @@ app.add_middleware(
 
 @app.on_event("startup")
 async def startup_event():
-    # Create tables
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-        
-    print("Database tables created.")
+    # Create tables with retry logic (wait for DB to be ready)
+    for attempt in range(5):
+        try:
+            async with engine.begin() as conn:
+                await conn.run_sync(Base.metadata.create_all)
+            print("Database tables created successfully.")
+            break
+        except Exception as e:
+            print(f"Database connection failed, attempt {attempt + 1}/5: {e}")
+            if attempt == 4:
+                raise e
+            await asyncio.sleep(3)
     
     # Start background engines
     asyncio.create_task(start_websocket_monitor())
