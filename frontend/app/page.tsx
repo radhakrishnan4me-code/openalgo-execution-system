@@ -6,7 +6,7 @@ type Trade = {
     symbol: string;
     exchange: string;
     action: string;
-    quantity: int;
+    quantity: number;
     entry_price: number;
     targets: number[];
     stoploss: number;
