@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: trade_manager_db
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: openalgo
+    ports:
+      - "5433:5432" # using 5433 to avoid conflicts with existing postgres DBs
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - trading_net
+    restart: always
+
+  backend:
+    build: ./backend
+    container_name: trade_manager_backend
+    environment:
+      - DATABASE_URL=postgresql://user:password@postgres:5432/openalgo
+      - OPENALGO_API_URL=http://openalgo:8080 # Replace with openalgo container/host
+      - OPENALGO_WS_URL=ws://openalgo:8080/ws
+      - OPENALGO_API_KEY=your_api_key
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+    networks:
+      - trading_net
+    restart: always
+
+  frontend:
+    build: ./frontend
+    container_name: trade_manager_frontend
+    ports:
+      - "3250:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+    networks:
+      - trading_net
+    restart: always
+
+networks:
+  trading_net:
+    driver: bridge
+
+volumes:
+  postgres_data:
